@@ -1164,7 +1164,7 @@
     <!-- Halaman 1: Press the Envelope -->
     <div id="p1" class="page active">
         <h1 class="script">Press the Envelope</h1>
-        <div class="envelope" onclick="goTo('p2')">
+        <div class="envelope" onclick="openBirthday()">
             <div class="seal">❤</div>
         </div>
     </div>
@@ -1219,12 +1219,13 @@
                         <img src="foto3.jpg" alt="Foto 3">
                     </div>
                 </div>
+                <audio id="birthdayAudio" loop>
+                    <source src="musik3.mp4" type="audio/mpeg">
+                </audio>
             </div>
 
             <button class="btn" onclick="goTo('p3')">TAP FOR SURPRISE</button>
         </div>
-    </div>
-
     </div>
 
     <!-- Halaman 3: Choose the Surprise -->
@@ -1371,6 +1372,13 @@
             }
             if (id !== 'p7') {
                 stopKissEffect();
+            }
+            if (id !== 'p2') {
+                const bAudio = document.getElementById('birthdayAudio');
+                if (bAudio) {
+                    bAudio.pause();
+                    bAudio.currentTime = 0;
+                }
             }
         }
 
@@ -1710,6 +1718,16 @@
             } else {
                 title.textContent = "Gak Apa-Apa! 😘";
                 msg.textContent = "Tandanya kita masih harus lebih sering ngobrol dan jalan bareng lagi!";
+            }
+        }
+        function openBirthday() {
+            goTo('p2');
+            const bAudio = document.getElementById('birthdayAudio');
+            if (bAudio) {
+                bAudio.currentTime = 0;
+                bAudio.play().catch((err) => {
+                    console.log('Gagal autoplay musik halaman 2:', err.message);
+                });
             }
         }
     </script>
