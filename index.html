@@ -1156,6 +1156,14 @@
             margin: 0 auto 14px;
             box-shadow: 0 8px 20px rgba(194, 24, 91, 0.4);
         }
+
+        /* Tampilan tombol saat masih dikunci 5 detik */
+        .btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            pointer-events: none;
+            background: rgba(0, 0, 0, 0.35);
+        }
     </style>
 </head>
 
@@ -1224,7 +1232,7 @@
                 </audio>
             </div>
 
-            <button class="btn" onclick="goTo('p3')">TAP FOR SURPRISE</button>
+            <button class="btn" id="surpriseBtn" onclick="goTo('p3')" disabled>Tunggu 8d...</button>
         </div>
     </div>
 
@@ -1353,6 +1361,7 @@
         let fwAnimId = null;
         let fwInterval = null;
         let fwParticles = [];
+        let surpriseTimer = null;
 
         function goTo(id) {
             document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -1374,6 +1383,10 @@
                 stopKissEffect();
             }
             if (id !== 'p2') {
+                if (surpriseTimer) {
+                    clearInterval(surpriseTimer);
+                    surpriseTimer = null;
+                }
                 const bAudio = document.getElementById('birthdayAudio');
                 if (bAudio) {
                     bAudio.pause();
@@ -1728,6 +1741,39 @@
                 bAudio.play().catch((err) => {
                     console.log('Gagal autoplay musik halaman 2:', err.message);
                 });
+            }
+        }
+        function openBirthday() {
+            goTo('p2');
+
+            // Putar musik otomatis halaman 2
+            const bAudio = document.getElementById('birthdayAudio');
+            if (bAudio) {
+                bAudio.currentTime = 0;
+                bAudio.play().catch((err) => {
+                    console.log('Gagal autoplay musik halaman 2:', err.message);
+                });
+            }
+
+            // Jeda tombol TAP FOR SURPRISE selama 5 detik
+            const btn = document.getElementById('surpriseBtn');
+            if (btn) {
+                if (surpriseTimer) clearInterval(surpriseTimer);
+                let timeLeft = 5;
+                btn.disabled = true;
+                btn.textContent = `Tunggu ${timeLeft}d...`;
+
+                surpriseTimer = setInterval(() => {
+                    timeLeft--;
+                    if (timeLeft > 0) {
+                        btn.textContent = `Tunggu ${timeLeft}d...`;
+                    } else {
+                        clearInterval(surpriseTimer);
+                        surpriseTimer = null;
+                        btn.disabled = false;
+                        btn.textContent = 'TAP FOR SURPRISE';
+                    }
+                }, 1000);
             }
         }
     </script>
